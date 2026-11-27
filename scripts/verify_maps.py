@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Verify every published riwaya map, inverse link, and packaged data copy."""
 
-import itertools
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_DATA = ROOT / "quran_ayah_map"
-READINGS = ("hafs", "warsh", "qaloon", "albazzi", "aldoori", "alsosi", "qumbul", "shouba")
+MAP_DATA = ROOT / "data" / "maps"
+PACKAGE_DATA = ROOT / "quran_ayah_map" / "maps"
+MAP_PATTERN = re.compile(r"([a-z]+)_([a-z]+)_map\.json")
+LOADER_PATTERN = re.compile(
+    r"'([a-z]+-[a-z]+)': \(\) => import\('\.\./data/maps/([a-z]+_[a-z]+_map\.json)'"
+)
 EXPECTED_SURAH_KEYS = [str(number) for number in range(1, 115)]
 
 
@@ -36,19 +40,55 @@ def read_map(path):
 
 def main():
     directions = {}
-    for source, target in itertools.permutations(READINGS, 2):
-        filename = f"{source}_{target}_map.json"
-        source_path = ROOT / filename
-        package_path = PACKAGE_DATA / filename
-        if not source_path.is_file() or not package_path.is_file():
-            raise ValueError(f"Missing map or packaged data copy: {filename}")
+    for source_path in sorted(MAP_DATA.glob("*_map.json")):
+        match = MAP_PATTERN.fullmatch(source_path.name)
+        if not match:
+            raise ValueError(f"Unexpected map filename: {source_path.name}")
+        source, target = match.groups()
+        package_path = PACKAGE_DATA / source_path.name
+        if not package_path.is_file():
+            raise ValueError(f"Missing Python package copy: {source_path.name}")
         if source_path.read_bytes() != package_path.read_bytes():
-            raise ValueError(f"Python package copy differs from public map: {filename}")
+            raise ValueError(f"Python package copy differs from canonical map: {source_path.name}")
         directions[(source, target)] = read_map(source_path)
-
+    if not directions:
+        raise ValueError(f"No map files found under {MAP_DATA}")
+    readings = {reading for direction in directions for reading in direction}
+    expected_directions = {
+        (source, target)
+        for source in readings
+        for target in readings
+        if source != target
+    }
+    missing_directions = expected_directions - directions.keys()
+    if missing_directions:
+        raise ValueError(f"Missing reading directions: {sorted(missing_directions)}")
+    extras = {path.name for path in PACKAGE_DATA.glob("*_map.json")} - {
+        f"{source}_{target}_map.json" for source, target in directions
+    }
+    if extras:
+        raise ValueError(f"Python package has maps with no canonical copy: {sorted(extras)}")
+    loader_text = (ROOT / "javascript" / "index.js").read_text(encoding="utf-8")
+    js_directions = {
+        direction: filename
+        for direction, filename in LOADER_PATTERN.findall(loader_text)
+    }
+    expected_js_directions = {
+        f"{source}-{target}": f"{source}_{target}_map.json"
+        for source, target in directions
+    }
+    if js_directions != expected_js_directions:
+        missing = sorted(expected_js_directions.keys() - js_directions.keys())
+        stale = sorted(js_directions.keys() - expected_js_directions.keys())
+        raise ValueError(
+            f"JavaScript map loader is stale (missing={missing}, stale={stale}); "
+            "run scripts/update_js_loaders.py"
+        )
     entries_checked = links_checked = 0
     for (source, target), source_map in directions.items():
-        reverse_map = directions[(target, source)]
+        reverse_map = directions.get((target, source))
+        if reverse_map is None:
+            raise ValueError(f"Missing inverse map for {source}->{target}")
         for surah, ayat in source_map.items():
             for source_ayah, targets in ayat.items():
                 entries_checked += 1
@@ -63,7 +103,8 @@ def main():
 
     print(
         f"Verified {len(directions)} directions, {entries_checked} ayah entries, "
-        f"{links_checked} reversible links, 114 surahs per map, and all Python data copies."
+        f"{links_checked} reversible links across {len(readings)} readings, "
+        f"114 surahs per map, and all Python data copies."
     )
 
 

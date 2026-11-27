@@ -31,4 +31,4 @@ Issues = "https://github.com/OussamaTabDev/quran-riwayat-mapper/issues"
 packages = ["quran_ayah_map"]
 
 [tool.setuptools.package-data]
-quran_ayah_map = ["*_map.json", "py.typed"]
+quran_ayah_map = ["maps/*.json", "py.typed"]

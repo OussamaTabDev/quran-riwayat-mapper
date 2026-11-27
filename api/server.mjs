@@ -3,12 +3,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const projectDir = path.dirname(fileURLToPath(import.meta.url));
+const projectDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const mapDir = path.join(projectDir, 'data', 'maps');
 const port = Number(process.env.PORT ?? 3001);
 const mapFiles = new Map();
 const mapCache = new Map();
 
-for (const filename of await readdir(projectDir)) {
+for (const filename of await readdir(mapDir)) {
   const match = filename.match(/^([a-z]+)_([a-z]+)_map\.json$/);
   if (match) mapFiles.set(`${match[1]}-${match[2]}`, filename);
 }
@@ -16,7 +17,7 @@ for (const filename of await readdir(projectDir)) {
 function loadMap(direction) {
   if (!mapCache.has(direction)) {
     const filename = mapFiles.get(direction);
-    mapCache.set(direction, readFile(path.join(projectDir, filename), 'utf8').then((text) => JSON.parse(text)));
+    mapCache.set(direction, readFile(path.join(mapDir, filename), 'utf8').then((text) => JSON.parse(text)));
   }
   return mapCache.get(direction);
 }

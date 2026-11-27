@@ -8,7 +8,10 @@ import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
 
-DEMO_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+SOURCE_DIR = PROJECT_DIR / "data" / "source_texts"
+MAP_DIR = PROJECT_DIR / "data" / "maps"
+PYTHON_MAP_DIR = PROJECT_DIR / "quran_ayah_map" / "maps"
 VERSE_MARKER = re.compile(r"\((\d+)\)")
 ARABIC_CHUNK = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+")
 LETTER_TRANSLATION = {
@@ -71,8 +74,8 @@ def parse_surah(line, surah_number, riwaya):
 
 
 def make_maps(left_name, right_name):
-    left_lines = (DEMO_DIR / f"all_quran_{left_name}.txt").read_text(encoding="utf-8").splitlines()
-    right_lines = (DEMO_DIR / f"all_quran_{right_name}.txt").read_text(encoding="utf-8").splitlines()
+    left_lines = (SOURCE_DIR / f"all_quran_{left_name}.txt").read_text(encoding="utf-8").splitlines()
+    right_lines = (SOURCE_DIR / f"all_quran_{right_name}.txt").read_text(encoding="utf-8").splitlines()
     if len(left_lines) != 114 or len(right_lines) != 114:
         raise ValueError("Both source files must contain exactly 114 surah lines")
 
@@ -126,16 +129,16 @@ def make_maps(left_name, right_name):
                 if int(left_ayah) not in right_to_left[surah][str(right_ayah)]:
                     raise ValueError(f"Inverse map mismatch at surah {surah}, ayah {left_ayah}")
 
-    left_path = DEMO_DIR / f"{left_name}_{right_name}_map.json"
-    right_path = DEMO_DIR / f"{right_name}_{left_name}_map.json"
-    python_data_dir = DEMO_DIR / "quran_ayah_map"
-    python_data_dir.mkdir(exist_ok=True)
+    MAP_DIR.mkdir(parents=True, exist_ok=True)
+    PYTHON_MAP_DIR.mkdir(parents=True, exist_ok=True)
+    left_path = MAP_DIR / f"{left_name}_{right_name}_map.json"
+    right_path = MAP_DIR / f"{right_name}_{left_name}_map.json"
     left_json = json.dumps(left_to_right, ensure_ascii=False, indent=2) + "\n"
     right_json = json.dumps(right_to_left, ensure_ascii=False, indent=2) + "\n"
     left_path.write_text(left_json, encoding="utf-8")
     right_path.write_text(right_json, encoding="utf-8")
-    (python_data_dir / left_path.name).write_text(left_json, encoding="utf-8")
-    (python_data_dir / right_path.name).write_text(right_json, encoding="utf-8")
+    (PYTHON_MAP_DIR / left_path.name).write_text(left_json, encoding="utf-8")
+    (PYTHON_MAP_DIR / right_path.name).write_text(right_json, encoding="utf-8")
     return left_path, right_path, totals
 
 
@@ -147,8 +150,8 @@ def main():
     for name in (args.left, args.right):
         if not re.fullmatch(r"[a-z]+", name):
             parser.error("reading identifiers must use lowercase English letters")
-        if not (DEMO_DIR / f"all_quran_{name}.txt").is_file():
-            parser.error(f"missing source file: all_quran_{name}.txt")
+        if not (SOURCE_DIR / f"all_quran_{name}.txt").is_file():
+            parser.error(f"missing source file: data/source_texts/all_quran_{name}.txt")
     if args.left == args.right:
         parser.error("choose two different readings")
 

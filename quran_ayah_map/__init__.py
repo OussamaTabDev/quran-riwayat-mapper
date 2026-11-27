@@ -3,15 +3,18 @@
 from functools import lru_cache
 import json
 from importlib.resources import files
+import re
 from typing import Any
 
-_READINGS = ("albazzi", "aldoori", "alsosi", "hafs", "qaloon", "qumbul", "shouba", "warsh")
+_MAP_DIRECTORY = files(__package__).joinpath("maps")
 _DIRECTIONS = tuple(
-    f"{source}-{target}"
-    for source in _READINGS
-    for target in _READINGS
-    if source != target
+    sorted(
+        f"{match.group(1)}-{match.group(2)}"
+        for resource in _MAP_DIRECTORY.iterdir()
+        if (match := re.fullmatch(r"([a-z]+)_([a-z]+)_map\.json", resource.name))
+    )
 )
+_READINGS = tuple(sorted({reading for direction in _DIRECTIONS for reading in direction.split("-")}))
 
 
 def get_available_readings() -> list[str]:
@@ -46,7 +49,10 @@ def _direction(source: str, target: str) -> str:
         raise ValueError(f"Unknown target reading {target!r}; available: {', '.join(_READINGS)}")
     if source == target:
         raise ValueError("Source and target readings must be different.")
-    return f"{source}-{target}"
+    direction = f"{source}-{target}"
+    if direction not in _DIRECTIONS:
+        raise ValueError(f"No map is packaged for {direction}.")
+    return direction
 
 
 @lru_cache(maxsize=None)
@@ -55,7 +61,7 @@ def get_ayah_map(source: str, target: str) -> dict[str, dict[str, list[int]]]:
     direction = _direction(source, target)
     filename = direction.replace("-", "_") + "_map.json"
     try:
-        content = files(__package__).joinpath(filename).read_text(encoding="utf-8")
+        content = files(__package__).joinpath("maps", filename).read_text(encoding="utf-8")
     except FileNotFoundError as exc:
         raise ValueError(f"No map is packaged for {direction}.") from exc
     return json.loads(content)

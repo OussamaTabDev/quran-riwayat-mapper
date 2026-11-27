@@ -11,11 +11,13 @@ import {
   getSurahMap,
   mapAyah,
   mapAyat,
-} from '../index.js';
+} from '../../javascript/index.js';
 
 test('lists all packaged readings and directions', () => {
-  assert.equal(getAvailableReadings().length, 8);
-  assert.equal(getAvailableDirections().length, 56);
+  const readings = getAvailableReadings();
+  const directions = getAvailableDirections();
+  assert.ok(readings.length >= 2);
+  assert.equal(directions.length, readings.length * (readings.length - 1));
 });
 
 test('maps one ayah in each direction, including combined verses', async () => {

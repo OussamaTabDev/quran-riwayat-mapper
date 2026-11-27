@@ -15,9 +15,11 @@ from quran_ayah_map import (
 
 class AyahMapTests(unittest.TestCase):
     def test_available_readings_and_directions(self):
-        self.assertEqual(len(get_available_readings()), 8)
-        self.assertEqual(len(get_available_directions()), 56)
-        self.assertIn("warsh-hafs", get_available_directions())
+        readings = get_available_readings()
+        directions = get_available_directions()
+        self.assertGreaterEqual(len(readings), 2)
+        self.assertEqual(len(directions), len(readings) * (len(readings) - 1))
+        self.assertIn("warsh-hafs", directions)
 
     def test_single_ayah_bidirectional(self):
         self.assertEqual(map_ayah("warsh", "qaloon", 30, 1)["relatedAyat"], [1])

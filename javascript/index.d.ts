@@ -1,3 +1,4 @@
+// MAP_READINGS_START
 export type Reading =
   | 'albazzi'
   | 'aldoori'
@@ -6,7 +7,8 @@ export type Reading =
   | 'qaloon'
   | 'qumbul'
   | 'shouba'
-  | 'warsh';
+  | 'warsh'
+;// MAP_READINGS_END
 
 export type Direction = `${Reading}-${Reading}`;
 export type AyahMap = Record<string, Record<string, number[]>>;

@@ -1,8 +1,13 @@
+# Local Quran text inputs are never added to the public repository.
+data/source_texts/*.txt
+
+# Python and packaging artifacts.
 __pycache__/
 *.py[cod]
 build/
 dist/
 *.egg-info/
-*.tgz
-*.txt
+
+# JavaScript dependencies and package archives.
 node_modules/
+*.tgz
