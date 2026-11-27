@@ -1,0 +1,48 @@
+{
+  "name": "quran-ayah-map",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./quran_ayah_map.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "types": "./quran_ayah_map.d.ts",
+  "files": [
+    "index.js",
+    "quran_ayah_map.d.ts",
+    "server.mjs",
+    "*_map.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "description": "Offline Quran ayah-number mapping between riwayat, with JavaScript, Python, and HTTP APIs.",
+  "keywords": [
+    "quran",
+    "quranic",
+    "riwayat",
+    "qiraat",
+    "ayah",
+    "verse-mapping",
+    "warsh",
+    "hafs"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OussamaTabDev/quran-riwayat-mapper.git"
+  },
+  "homepage": "https://github.com/OussamaTabDev/quran-riwayat-mapper#readme",
+  "bugs": {
+    "url": "https://github.com/OussamaTabDev/quran-riwayat-mapper/issues"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "verify:maps": "python3 scripts/verify_maps.py"
+  },
+  "engines": {
+    "node": ">=20.10"
+  }
+}
