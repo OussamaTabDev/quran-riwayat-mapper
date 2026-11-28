@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify every published riwaya map, inverse link, and packaged data copy."""
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -13,6 +14,17 @@ LOADER_PATTERN = re.compile(
     r"'([a-z]+-[a-z]+)': \(\) => import\('\.\./data/maps/([a-z]+_[a-z]+_map\.json)'"
 )
 EXPECTED_SURAH_KEYS = [str(number) for number in range(1, 115)]
+VERSE_DIR = ROOT / "site" / "assets" / "verses"
+VERSE_READINGS = {
+    "hafs": None,
+    "warsh": None,
+    "qaloon": None,
+    "albazzi": None,
+    "aldoori": None,
+    "alsosi": None,
+    "qumbul": None,
+    "shouba": None,
+}
 
 
 def read_map(path):
@@ -36,6 +48,66 @@ def read_map(path):
             if related != sorted(set(related)):
                 raise ValueError(f"{path.name}: surah {surah}, ayah {ayah} has unsorted/duplicate values")
     return value
+
+
+def verify_site_verses(manifest):
+    expected_readings = set(manifest.get("readings", []))
+    if expected_readings != set(VERSE_READINGS):
+        raise ValueError("Demo verse sources must match the eight available map readings")
+    notice = VERSE_DIR / "NOTICE.txt"
+    if not notice.is_file() or "King Fahd" not in notice.read_text(encoding="utf-8"):
+        raise ValueError("Missing Quran text source notice: site/assets/verses/NOTICE.txt")
+    source_path = VERSE_DIR / "source-manifest.json"
+    try:
+        source_manifest = json.loads(source_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"Cannot read Quran asset source manifest: {error}") from error
+    if source_manifest.get("revision") != "281dbbe8eed1370daa5a023b6cd81655cbfd6473":
+        raise ValueError("Demo Quran text source manifest is not pinned to the expected revision")
+
+    ayah_counts = {}
+    for reading in VERSE_READINGS:
+        path = VERSE_DIR / f"{reading}.json"
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise ValueError(f"Cannot read demo verse data for {reading}: {error}") from error
+        if document.get("reading") != reading or not isinstance(document.get("surahs"), dict):
+            raise ValueError(f"Malformed demo verse data: {path.name}")
+        upstream_entry = source_manifest.get("readings", {}).get(reading)
+        if not isinstance(upstream_entry, dict):
+            raise ValueError(f"Missing pinned source metadata for {reading}")
+        for checksum in ("dataSha256", "previewSha256", "fontSha256"):
+            if len(upstream_entry.get(checksum, "")) != 64:
+                raise ValueError(f"Missing {checksum} for {reading}")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != upstream_entry["previewSha256"]:
+            raise ValueError(f"Preview text data does not match its source manifest: {reading}")
+        if not isinstance(upstream_entry.get("data"), str):
+            raise ValueError(f"Missing upstream data path for {reading}")
+        surahs = document["surahs"]
+        if list(surahs) != EXPECTED_SURAH_KEYS:
+            raise ValueError(f"{path.name}: expected surah keys 1-114 in order")
+        ayah_counts[reading] = []
+        for surah in EXPECTED_SURAH_KEYS:
+            verses = surahs[surah]
+            if not isinstance(verses, list) or not verses or any(
+                not isinstance(text, str) or not text.strip() for text in verses
+            ):
+                raise ValueError(f"{path.name}: malformed text in surah {surah}")
+            ayah_counts[reading].append(len(verses))
+
+        font_path = ROOT / "site" / "assets" / "fonts" / "riwayat" / f"{reading}.woff2"
+        if reading == "hafs":
+            font_path = ROOT / "site" / "assets" / "fonts" / "original-hafs.woff"
+        if not font_path.is_file() or not font_path.stat().st_size:
+            raise ValueError(f"Missing reading-specific Quran font: {font_path.relative_to(ROOT)}")
+        font_checksum = upstream_entry.get("fontSha256")
+        font_source = upstream_entry.get("font")
+        if not isinstance(font_checksum, str) or len(font_checksum) != 64 or not isinstance(font_source, str):
+            raise ValueError(f"Missing source metadata for the {reading} font")
+        if hashlib.sha256(font_path.read_bytes()).hexdigest() != font_checksum:
+            raise ValueError(f"Reading font does not match its recorded unmodified copy: {reading}")
+    return ayah_counts
 
 
 def main():
@@ -103,7 +175,16 @@ def main():
             len(source_map[str(surah)]) for surah in range(1, 115)
         ]
     if manifest.get("ayahCounts") != expected_ayah_counts:
-        raise ValueError("Demo ayah counts are stale; run scripts/update_js_loaders.py")
+        raise ValueError("Demo map ayah counts are stale; run scripts/update_js_loaders.py")
+    source_ayah_counts = verify_site_verses(manifest)
+    numbering_differences = [
+        f"{reading} surah {surah}: map={map_count}, text={text_count}"
+        for reading, text_counts in source_ayah_counts.items()
+        for surah, (map_count, text_count) in enumerate(
+            zip(expected_ayah_counts[reading], text_counts), start=1
+        )
+        if map_count != text_count
+    ]
 
     entries_checked = links_checked = 0
     for (source, target), source_map in directions.items():
@@ -125,8 +206,12 @@ def main():
     print(
         f"Verified {len(directions)} directions, {entries_checked} ayah entries, "
         f"{links_checked} reversible links across {len(readings)} readings, "
-        f"114 surahs per map, and all Python data copies."
+        "114 surahs per map, and all Python data copies."
     )
+    if numbering_differences:
+        print("Warning: map and published reading ayah counts differ:")
+        for difference in numbering_differences:
+            print(f"  {difference}")
 
 
 if __name__ == "__main__":

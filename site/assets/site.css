@@ -5,6 +5,14 @@
   font-weight: 400;
   font-display: swap;
 }
+@font-face { font-family: "Quran hafs"; src: url("./fonts/original-hafs.woff") format("woff"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran warsh"; src: url("./fonts/riwayat/warsh.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran qaloon"; src: url("./fonts/riwayat/qaloon.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran albazzi"; src: url("./fonts/riwayat/albazzi.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran aldoori"; src: url("./fonts/riwayat/aldoori.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran alsosi"; src: url("./fonts/riwayat/alsosi.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran qumbul"; src: url("./fonts/riwayat/qumbul.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Quran shouba"; src: url("./fonts/riwayat/shouba.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
 
 :root {
   color-scheme: light;
@@ -203,8 +211,27 @@ h1 span { color: var(--green); }
 .verse-place { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
 .verse-place span[lang="ar"] { color: var(--ink-soft); font: 14px/1 var(--quran); }
 .verse-place i { width: 1px; height: 11px; background: var(--line-dark); }
-.verse-card.unavailable { background: #f7f6f0; border-style: dashed; }
-.verse-card.unavailable .verse-reference { color: var(--muted); font: 14px/1.65 var(--sans); letter-spacing: 0; }
+.preview-list { display: grid; gap: 10px; }
+.reading-preview { min-width: 0; padding: 15px 18px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; animation: card-in .25s both; }
+.reading-preview:nth-child(2) { animation-delay: .04s; }
+.reading-preview:nth-child(3) { animation-delay: .08s; }
+.reading-preview:nth-child(4) { animation-delay: .12s; }
+.preview-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: 10px; }
+.preview-meta span:first-child { color: var(--green); font: 600 12px/1.2 var(--serif); }
+.preview-arabic { margin: 0; color: var(--ink); text-align: right; font-size: clamp(24px, 3vw, 31px); line-height: 2; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.preview-arabic.font-hafs { font-family: "Quran hafs", var(--quran); }
+.preview-arabic.font-warsh { font-family: "Quran warsh", var(--quran); }
+.preview-arabic.font-qaloon { font-family: "Quran qaloon", var(--quran); }
+.preview-arabic.font-albazzi { font-family: "Quran albazzi", var(--quran); }
+.preview-arabic.font-aldoori { font-family: "Quran aldoori", var(--quran); }
+.preview-arabic.font-alsosi { font-family: "Quran alsosi", var(--quran); }
+.preview-arabic.font-qumbul { font-family: "Quran qumbul", var(--quran); }
+.preview-arabic.font-shouba { font-family: "Quran shouba", var(--quran); }
+.preview-missing { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.preview-unavailable { background: #f7f6f0; border-style: dashed; }
+.preview-attribution { margin: 12px 0 0; color: var(--muted); text-align: right; font-size: 9px; line-height: 1.5; }
+.preview-attribution a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
+.preview-attribution a:hover { color: var(--green-bright); }
 .empty-result, .error-result { padding: 24px 15px; color: var(--ink-soft); text-align: center; font-size: 12px; line-height: 1.6; }
 .error-result { color: var(--danger); }
 .error-result button { margin-left: 6px; color: var(--green); background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }
@@ -273,9 +300,10 @@ h1 span { color: var(--green); }
   .try-label { width: 100%; }
   .example-chip { padding: 7px 8px; font-size: 10px; }
   .example-chip span { font-size: 9px; }
-  .verse-list { grid-template-columns: 1fr; }
-  .verse-card { padding: 12px 14px; }
-  .verse-arabic { font-size: 24px; }
+  .preview-list { gap: 8px; }
+  .reading-preview { padding: 12px 13px 14px; }
+  .preview-arabic { font-size: 25px; line-height: 1.9; }
+  .preview-attribution { text-align: left; }
   .how-it-works { grid-template-columns: 1fr; gap: 16px; padding: 34px 16px 36px; }
   .how-heading h2 { font-size: 29px; }
   .how-detail p { font-size: 12px; }

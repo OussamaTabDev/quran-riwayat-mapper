@@ -1,0 +1,14 @@
+QUR'ANIC TEXT DATA NOTICE
+
+The Arabic ayah text in the JSON files in this directory originates from the King Fahd Glorious Qur'an Printing Complex (KFGQPC), Qur'an Software Developers Platform, through the thetruetruth/quran-data-kfgqpc repository, pinned at commit
+`281dbbe8eed1370daa5a023b6cd81655cbfd6473`:
+https://github.com/thetruetruth/quran-data-kfgqpc/tree/281dbbe8eed1370daa5a023b6cd81655cbfd6473
+
+The source repository identifies KFGQPC as the source and states that the data may be used by downloading it or serving it via a CDN. The Complex describes its digital Qur'an editions for developers as usable in applications and software, and its published digital-copy usage rights permit use in websites and computer programs, inside and outside Saudi Arabia. Rights in the Qur'anic text remain with KFGQPC; this project does not claim ownership of it.
+
+Each JSON file preserves the published ayah_text field for its named reading and the source ayah order. The packaging into per-surah arrays is for display and does not alter the text. The text files are provided for visual reference in this demo; generated mappings are separate data and are not scholarly-verified.
+
+Official Complex website: https://qurancomplex.gov.sa/
+Developer platform information: https://qurancomplex.gov.sa/en/techquran/dev/
+
+The source repository is a community mirror, not the official website of KFGQPC. Check the official Complex for authoritative and current editions. The displayed text is packaged from each edition's published `aya_text` records. The source paths and SHA-256 checksums of the upstream data and the packaged editions are listed in `source-manifest.json`.

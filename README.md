@@ -6,10 +6,13 @@ Offline ayah-number mapping between Quran riwayat, in JavaScript/TypeScript and 
 
 ## Try the demo
 
-The GitHub Pages demo lets visitors select two readings and look up a surah:ayah reference. It runs entirely in the browser and fetches the selected JSON map from this repository.
+The GitHub Pages demo lets visitors select two readings and look up a surah:ayah reference. It runs entirely in the browser, fetches the selected JSON map and the two reading editions, and previews the Arabic ayat in the matching KFGQPC font for each reading.
 
 - Open the demo: `https://oussamatabdev.github.io/quran-riwayat-mapper/`
 - Source: [`site/`](site/)
+- Quran text data: [`site/assets/verses/`](site/assets/verses/), attributed to the King Fahd Complex and distributed for digital use as described in [`NOTICE.txt`](site/assets/verses/NOTICE.txt).
+- Reading-specific fonts and license notes: [`site/assets/fonts/`](site/assets/fonts/).
+- Refresh pinned reading text and font assets with `npm run update:site-verses`.
 - The GitHub Pages workflow deploys on changes to `site/` or `data/maps/`.
 
 ## Repository layout
@@ -19,7 +22,7 @@ The GitHub Pages demo lets visitors select two readings and look up a surah:ayah
 - `data/source_texts/` — local, Git-ignored source text inputs (`all_quran_<reading>.txt`).
 - `javascript/` — ESM/TypeScript library.
 - `quran_ayah_map/` — Python package and its bundled map resources.
-- `scripts/` — map generators, JS loader generator, and map verifier.
+- `scripts/` — map generators, site verse/font asset updater, JS loader generator, and map verifier.
 - `site/` — static GitHub Pages demo.
 - `tests/javascript/`, `tests/python/` — language-specific tests.
 
@@ -152,4 +155,6 @@ GitHub Actions runs the JavaScript, Python, and full-map consistency checks for 
 
 ## License and data provenance
 
-The MIT License applies to the project code. The generated JSON maps are derived from Quran text inputs; their provenance and any source-text licensing or attribution requirements must be checked before redistribution or downstream use. The source text files used to generate the current maps are not included in this repository. No claim is made here about third-party rights in source materials or derived data.
+The MIT License applies to the project code. The eight Arabic reading texts and matching Uthmanic fonts bundled for the demo are third-party materials from the King Fahd Glorious Qur'an Printing Complex (KFGQPC), made available through the pinned `thetruetruth/quran-data-kfgqpc` developer-data mirror. Their upstream attribution and usage notes are in [`site/assets/verses/NOTICE.txt`](site/assets/verses/NOTICE.txt) and [`site/assets/fonts/LICENSE.txt`](site/assets/fonts/LICENSE.txt); KFGQPC retains its rights in the source text and fonts. The preview data is kept separate from the MIT-licensed project code. Refresh assets with `npm run update:site-verses`.
+
+The generated JSON maps are derived from local Quran text inputs that are not included in this repository. The displayed reading editions are included for reference, but do not make the generated maps scholarly-verified; review mapping results against trusted sources.

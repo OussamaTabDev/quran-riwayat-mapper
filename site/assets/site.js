@@ -18,6 +18,8 @@ const READING_ARABIC = {
   shouba: 'شعبة',
   warsh: 'ورش',
 };
+const VERSE_ROOT = new URL('./verses/', import.meta.url);
+const verseCache = new Map();
 const SURAH_NAMES = [
   'Al-Fatihah','Al-Baqarah','Ali Imran','An-Nisa','Al-Maidah','Al-Anam','Al-Araf','Al-Anfal','At-Tawbah','Yunus',
   'Hud','Yusuf','Ar-Rad','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha',
@@ -138,25 +140,52 @@ async function loadMap(from, to) {
   return mapCache.get(direction);
 }
 
-function renderResults({ from, to, surah, ayah, related }) {
+async function loadVerses(reading) {
+  if (!verseCache.has(reading)) {
+    const promise = fetch(new URL(`${reading}.json`, VERSE_ROOT), { cache: 'force-cache' }).then((response) => {
+      if (!response.ok) throw new Error(`Could not load the ${READING_NAMES[reading] || reading} ayah text (${response.status}).`);
+      return response.json();
+    }).catch((error) => {
+      verseCache.delete(reading);
+      throw error;
+    });
+    verseCache.set(reading, promise);
+  }
+  return verseCache.get(reading);
+}
+
+function renderPreviewText({ reading, surah, ayah, verses, label }) {
+  const text = verses.surahs[String(surah)]?.[ayah - 1];
+  return `<article class="reading-preview ${text ? '' : 'preview-unavailable'}">
+    <div class="preview-meta"><span>${htmlEscape(label)}</span><span>${surah}:${ayah}</span></div>
+    ${text
+      ? `<p class="preview-arabic font-${htmlEscape(reading)}" lang="ar" dir="rtl">${htmlEscape(text)}</p>`
+      : '<p class="preview-missing">Text for this numbered ayah is not available in the selected edition.</p>'}
+  </article>`;
+}
+
+function renderResults({ from, to, surah, ayah, related, verseTexts }) {
   const name = SURAH_NAMES[surah - 1];
   const arabicName = SURAH_ARABIC[surah - 1];
   const directionText = `${READING_NAMES[from] || from} to ${READING_NAMES[to] || to}`;
-  const cards = related.map((number, index) => {
-    const delayIndex = Math.min(index, 2);
-    return `<article class="verse-card" style="animation-delay:${delayIndex * 40}ms">
-      <div class="verse-meta"><span>Matching reference</span><span>${htmlEscape(READING_NAMES[to] || to)}</span></div>
-      <p class="verse-reference">${surah}:${number}</p>
-      <div class="verse-place"><span lang="ar" dir="rtl">سورة ${htmlEscape(arabicName)}</span><i></i><span>${htmlEscape(name)}</span></div>
-    </article>`;
-  }).join('');
+  const previews = [
+    renderPreviewText({ reading: from, surah, ayah, verses: verseTexts[from], label: `${READING_NAMES[from] || from} · Source` }),
+    ...related.map((number) => renderPreviewText({
+      reading: to,
+      surah,
+      ayah: number,
+      verses: verseTexts[to],
+      label: `${READING_NAMES[to] || to} · Mapped ayah`,
+    })),
+  ].join('');
   result.setAttribute('aria-busy', 'false');
   resultContent.innerHTML = `<div class="result-summary">
     <span class="source-ref">${htmlEscape(READING_NAMES[from] || from)} ${surah}:${ayah}</span>
     <span class="arrow-word">corresponds to</span>
     <span class="target-ref">${htmlEscape(related.length)} ${related.length === 1 ? 'ayah' : 'ayat'}</span>
     <span class="surah-name" lang="ar">${htmlEscape(arabicName)}</span>
-  </div>${related.length ? `<div class="verse-list" aria-label="Corresponding ayah numbers in ${htmlEscape(directionText)}">${cards}</div>` : '<div class="empty-result">No mapped ayat were found for this reference.</div>'}`;
+  </div>${related.length ? `<div class="preview-list" aria-label="Ayah text in ${htmlEscape(directionText)}">${previews}</div>` : '<div class="empty-result">No mapped ayat were found for this reference.</div>'}
+  <p class="preview-attribution">Arabic text and reading-specific fonts from the <a href="https://github.com/thetruetruth/quran-data-kfgqpc/tree/281dbbe8eed1370daa5a023b6cd81655cbfd6473" target="_blank" rel="noreferrer">King Fahd Quran developers edition</a>.</p>`;
 }
 
 async function lookup({ updateUrl = true } = {}) {
@@ -175,13 +204,17 @@ async function lookup({ updateUrl = true } = {}) {
   }
   showLoading();
   try {
-    const map = await loadMap(from, to);
+    const [map, fromVerses, toVerses] = await Promise.all([
+      loadMap(from, to),
+      loadVerses(from),
+      loadVerses(to),
+    ]);
     const related = map[String(surah)]?.[String(ayah)];
     if (!related) {
       showError(`Reference ${surah}:${ayah} is not available in this map.`);
       return;
     }
-    renderResults({ from, to, surah, ayah, related });
+    renderResults({ from, to, surah, ayah, related, verseTexts: { [from]: fromVerses, [to]: toVerses } });
     if (updateUrl) {
       const url = new URL(window.location.href);
       url.searchParams.set('from', from);

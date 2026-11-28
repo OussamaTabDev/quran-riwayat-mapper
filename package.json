@@ -41,7 +41,8 @@
     "test": "node --test tests/javascript/*.test.js",
     "test:python": "python3 -m unittest discover -s tests/python -v",
     "verify:maps": "python3 scripts/verify_maps.py",
-    "update:js-loaders": "python3 scripts/update_js_loaders.py"
+    "update:js-loaders": "python3 scripts/update_js_loaders.py",
+    "update:site-verses": "python3 scripts/update_site_verses.py"
   },
   "engines": {
     "node": ">=20.10"

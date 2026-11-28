@@ -1,0 +1,63 @@
+{
+  "repository": "https://github.com/thetruetruth/quran-data-kfgqpc",
+  "revision": "281dbbe8eed1370daa5a023b6cd81655cbfd6473",
+  "generatedFrom": "unmodified upstream aya_text fields and font files",
+  "readings": {
+    "hafs": {
+      "data": "hafs/data/hafsData_v18.json",
+      "dataSha256": "5d8bb91726e482839d0057633cb1973031e4d706fa9604eea5e08892f20ba140",
+      "previewSha256": "d6d665165eb8f486e013fac9a858bc0351d3e9fbcf3b1766cb75666c8e0ea5f6",
+      "font": "provided-surahquran-original-hafs.woff",
+      "fontSha256": "1b590d230bcdaa88a8316bd98fb15a3555721f3c273c062936c74ca4edfc007c"
+    },
+    "warsh": {
+      "data": "warsh/data/warshData_v10.json",
+      "dataSha256": "f05d0dc652fd46b38563cacb13242f76f80db4cc64d25873da0bce157253872f",
+      "previewSha256": "283dae1d3c41bf4a25858632dabc94720b72ee2bbeeb62adb041be0b592ae2f3",
+      "font": "warsh/font/warsh.10.woff2",
+      "fontSha256": "d6e21b46de4bc42dae9218749830cb4cb54ff815e67c66002001219a175b71d7"
+    },
+    "qaloon": {
+      "data": "qaloon/data/QaloonData_v10.json",
+      "dataSha256": "18465c40ebeec40a92eb98745c9b89796ac6e31f6e93988883dfb6602faaea95",
+      "previewSha256": "6c5ac828240c812d3e411008070810e81fc158edff086ac3a2723eb8ea4d9180",
+      "font": "qaloon/font/qaloon.10.woff2",
+      "fontSha256": "7be998fcf0632c454a70be0d6efbc02c38fa9b12fec629b8b1509364004505bb"
+    },
+    "albazzi": {
+      "data": "bazzi/data/BazziData_v07.json",
+      "dataSha256": "2ff11a126e0f15f161b88f83528c0b11d24f69f474baabf02d8864cd93ed15ce",
+      "previewSha256": "bae7da59b928fe2cd1cd0be3f312d8bac4ce791ff6ccd4e73768c54a3c293183",
+      "font": "bazzi/font/bazzi.7.woff2",
+      "fontSha256": "a44c1827efdc90f5ac99a0e4cc499fcccee64d9f350ffdad1ca69bd7b16de331"
+    },
+    "aldoori": {
+      "data": "doori/data/DooriData_v09.json",
+      "dataSha256": "169b949d6cedd93ddb21728c16057d5ac7faf673ac10e0f213bb5dec1dc90d7d",
+      "previewSha256": "e34802e077a80b6dba574c612485359e3106f01d835ad553a1c2f3c416c24fe3",
+      "font": "doori/font/doori.9.woff2",
+      "fontSha256": "9493f78cf8ceabd7179235c8a1dc454e5c91cc0c6bc2b37ee53903985f52dbbf"
+    },
+    "alsosi": {
+      "data": "soosi/data/SoosiData09.json",
+      "dataSha256": "81af638398efa88308803c06a961d7019daf2e87e822b8acae24df05a82aa81b",
+      "previewSha256": "f3d2d0998ae68609a73f8ee817edabc8a0b256ea5007a700cd279a8b4486b824",
+      "font": "soosi/font/soosi.9.woff2",
+      "fontSha256": "08ff621f2e535ebea1e5799569a5bd7ffb4d447d638a4e4b206864837dff8bc9"
+    },
+    "qumbul": {
+      "data": "qumbul/data/QumbulData_v07.json",
+      "dataSha256": "3a0377bd943def12711b15cc71a65214fb902a5df70240b87df13c7b516a7888",
+      "previewSha256": "39ed1ee7b328ba048ea234aeaccc9ff0103c841a424a97b7e20654e627167d87",
+      "font": "qumbul/font/qumbul.7.woff2",
+      "fontSha256": "53976291f4c9f3714338260bd2e64b12d1667ca2d8d8b234b4de74eeff9d363b"
+    },
+    "shouba": {
+      "data": "shouba/data/ShoubaData08.json",
+      "dataSha256": "f105da3949e0b8092e3abcd23a539c9bef4c9b7474f15d29848471f150ade667",
+      "previewSha256": "ba9ddf30cbee6c49b23d6eafe170938cf928110f2abb5291025461f566751a92",
+      "font": "shouba/font/shouba.8.woff2",
+      "fontSha256": "b719eb17a4253428f9f14c4a740a4fccf254bdffa57ab6d73e0ab3908b133d16"
+    }
+  }
+}

@@ -13,6 +13,13 @@ The following notice and license are reproduced from the font's embedded name
 table (copyright name record 0 and license name record 13). The font file is
 included unmodified.
 
+## Reading-specific preview fonts
+
+The eight preview fonts in `riwayat/` (`hafs.woff2`, `warsh.woff2`, `qaloon.woff2`, `albazzi.woff2`, `aldoori.woff2`, `alsosi.woff2`, `qumbul.woff2`, and `shouba.woff2`) are the matching KFGQPC Uthmanic fonts for the Quran text shown in the demo. Each file is an unmodified copy from the pinned `thetruetruth/quran-data-kfgqpc` source revision documented in `../verses/NOTICE.txt`. Each font carries its own KFGQPC copyright and electronic end-user license notice in its embedded name table (license name record 13). These notices permit use, copying, and distribution at no cost under the stated conditions, including that the font software is not sold or modified. The files are provided unmodified so their original notices remain embedded.
+
+Official KFGQPC fonts page: https://qurancomplex.gov.sa/fonts
+Upstream developer repository: https://github.com/thetruetruth/quran-data-kfgqpc/tree/281dbbe8eed1370daa5a023b6cd81655cbfd6473
+
 The digitally signed machine readable Typeface(Font) licensed to you is
 copyrighted, (2010), King Fahd Glorious Quran Printing Complex.
 ISBN: 978-603-8010-15-0, Accession No. 1430/7278
