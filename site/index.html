@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f6f1">
+    <meta name="description" content="Explore how Quran ayah references correspond between riwayat. A free, interactive demo powered by Quran Riwayat Mapper.">
+    <title>Riwayat — Quran reference mapper</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+    <link rel="preload" href="./assets/fonts/original-hafs.woff" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="./assets/site.css">
+    <script type="module" src="./assets/site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Riwayat home">
+        <span class="brand-mark" aria-hidden="true"><span>ر</span></span>
+        <span class="brand-name">riwayat<span class="brand-period">.</span></span>
+      </a>
+      <a class="github-link" href="https://github.com/OussamaTabDev/quran-riwayat-mapper" target="_blank" rel="noreferrer">
+        <span>Project on GitHub</span>
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M11 3h6v6M17 3l-8 8"/><path d="M15 11v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
+      </a>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="kicker"><span class="kicker-line"></span> QURAN REFERENCE MAPPER</p>
+          <h1 id="page-title">One ayah.<br><span>Another riwaya.</span></h1>
+          <p class="intro-text">See how a verse reference in one reading corresponds to ayat in another. Choose a pair and try a reference.</p>
+        </div>
+        <div class="intro-seal" aria-hidden="true">
+          <span class="seal-orbit seal-orbit-one"></span>
+          <span class="seal-orbit seal-orbit-two"></span>
+          <span class="seal-letter" lang="ar">ر</span>
+          <span class="seal-caption">رواية · آية</span>
+        </div>
+        <div class="intro-stats" aria-label="Demo coverage">
+          <div><strong id="reading-count">—</strong><span>readings</span></div>
+          <i></i>
+          <div><strong id="direction-count">—</strong><span>directions</span></div>
+          <i></i>
+          <div><strong>114</strong><span>surahs</span></div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-labelledby="workspace-title">
+        <div class="workspace-heading">
+          <div>
+            <p class="section-index">REFERENCE LOOKUP</p>
+            <h2 id="workspace-title">Find corresponding ayat</h2>
+          </div>
+          <span class="offline-note"><span class="status-dot"></span> Runs in your browser</span>
+        </div>
+
+        <form id="lookup-form" class="lookup-form">
+          <div class="reading-pair">
+            <label class="field reading-field">
+              <span class="field-label">From this reading</span>
+              <span class="select-wrap">
+                <span class="reading-script" id="from-script" lang="ar">ورش</span>
+                <select id="from-reading" name="from" aria-label="Source reading" required></select>
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+              </span>
+            </label>
+
+            <button class="swap-button" id="swap-readings" type="button" aria-label="Swap source and target readings" title="Swap readings">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h15l-3-3M20 17H5l3 3"/></svg>
+            </button>
+
+            <label class="field reading-field">
+              <span class="field-label">To this reading</span>
+              <span class="select-wrap">
+                <span class="reading-script" id="to-script" lang="ar">حفص</span>
+                <select id="to-reading" name="to" aria-label="Target reading" required></select>
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+              </span>
+            </label>
+          </div>
+
+          <div class="reference-row">
+            <label class="field surah-field">
+              <span class="field-label">Surah</span>
+              <span class="select-wrap select-wrap-simple">
+                <select id="surah" name="surah" aria-label="Surah" required></select>
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></svg>
+              </span>
+            </label>
+            <label class="field ayah-field">
+              <span class="field-label">Ayah number</span>
+              <input id="ayah" name="ayah" type="number" inputmode="numeric" min="1" step="1" value="1" required aria-label="Ayah number">
+            </label>
+            <button class="submit-button" type="submit">
+              <span>Find matching ayat</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="try-row" aria-label="Example references">
+          <span class="try-label">Try an example</span>
+          <button class="example-chip" type="button" data-from="warsh" data-to="hafs" data-surah="30" data-ayah="1">30:1 <span>Warsh → Hafs</span></button>
+          <button class="example-chip" type="button" data-from="qaloon" data-to="hafs" data-surah="1" data-ayah="1">1:1 <span>Qaloon → Hafs</span></button>
+        </div>
+
+        <section class="result" id="result" aria-labelledby="result-title" aria-live="polite" aria-busy="true">
+          <div class="result-rule"><span></span><span id="result-title">THE CORRESPONDENCE</span><span></span></div>
+          <div class="result-content" id="result-content">
+            <div class="loading-state"><span class="loader"></span><span>Loading the map…</span></div>
+          </div>
+        </section>
+
+        <p class="data-note"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8h.01"/></svg><span>Mappings are generated from text alignment and have not been independently verified as a scholarly concordance. Please check important references against trusted sources.</span></p>
+      </section>
+
+      <section class="how-it-works" aria-labelledby="how-title">
+        <div class="how-heading">
+          <p class="section-index">A SMALL TOOL FOR A BIGGER TEXT</p>
+          <h2 id="how-title">References can travel<br>between readings.</h2>
+        </div>
+        <div class="how-detail">
+          <p>Some readings number a passage differently. This demo connects a source reference to the matching ayah number or numbers in another reading—useful when following tafsir, cross-references, or Quran apps indexed to a different riwaya.</p>
+          <a href="https://github.com/OussamaTabDev/quran-riwayat-mapper#readme" target="_blank" rel="noreferrer">How the maps are made <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="footer-brand" href="https://github.com/OussamaTabDev/quran-riwayat-mapper">Quran Riwayat Mapper</a>
+      <span>Open source · Built for exploration</span>
+      <a class="font-credit" href="./assets/fonts/LICENSE.txt">Arabic font: KFGQPC HAFS Uthmanic Script</a>
+    </footer>
+  </body>
+</html>

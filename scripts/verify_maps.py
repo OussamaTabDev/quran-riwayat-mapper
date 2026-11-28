@@ -84,6 +84,27 @@ def main():
             f"JavaScript map loader is stale (missing={missing}, stale={stale}); "
             "run scripts/update_js_loaders.py"
         )
+    manifest_path = ROOT / "site" / "assets" / "maps.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected_readings = sorted(readings)
+    expected_manifest_directions = sorted(f"{source}-{target}" for source, target in directions)
+    if manifest.get("readings") != expected_readings:
+        raise ValueError("Demo map manifest readings are stale; run scripts/update_js_loaders.py")
+    if manifest.get("directions") != expected_manifest_directions:
+        raise ValueError("Demo map manifest directions are stale; run scripts/update_js_loaders.py")
+    expected_ayah_counts = {}
+    for reading in expected_readings:
+        source_map = next(
+            directions[(reading, target)]
+            for target in expected_readings
+            if target != reading
+        )
+        expected_ayah_counts[reading] = [
+            len(source_map[str(surah)]) for surah in range(1, 115)
+        ]
+    if manifest.get("ayahCounts") != expected_ayah_counts:
+        raise ValueError("Demo ayah counts are stale; run scripts/update_js_loaders.py")
+
     entries_checked = links_checked = 0
     for (source, target), source_map in directions.items():
         reverse_map = directions.get((target, source))
