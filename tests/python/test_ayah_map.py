@@ -20,10 +20,14 @@ class AyahMapTests(unittest.TestCase):
         self.assertGreaterEqual(len(readings), 2)
         self.assertEqual(len(directions), len(readings) * (len(readings) - 1))
         self.assertIn("warsh-hafs", directions)
+        self.assertIn("dourikisai", readings)
+        self.assertIn("ibndhakwan", readings)
+        self.assertIn("hafs-dourikisai", directions)
 
     def test_single_ayah_bidirectional(self):
         self.assertEqual(map_ayah("warsh", "qaloon", 30, 1)["relatedAyat"], [1])
         self.assertEqual(map_ayah("qaloon", "warsh", 30, 1)["relatedAyat"], [1])
+        self.assertEqual(map_ayah("hafs", "dourikisai", 30, 1)["relatedAyat"], [1])
 
     def test_fatiha_verse_numbering(self):
         self.assertEqual(map_ayah("hafs", "qaloon", 1, 1)["relatedAyat"], [1])

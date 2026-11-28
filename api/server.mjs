@@ -8,10 +8,28 @@ const mapDir = path.join(projectDir, 'data', 'maps');
 const port = Number(process.env.PORT ?? 3001);
 const mapFiles = new Map();
 const mapCache = new Map();
+const availableFiles = new Set(await readdir(mapDir));
+const fileToReading = {
+  douri_kisai: 'dourikisai',
+  ibn_dhakwan: 'ibndhakwan',
+  ibn_jammaz: 'ibnjammaz',
+  khalaf_hamzah: 'khalafhamzah',
+};
+const readingFiles = [
+  'albazzi', 'aldoori', 'alsosi', 'douri_kisai', 'hafs', 'harith', 'hisham',
+  'ibn_dhakwan', 'ibn_jammaz', 'idris', 'ishaq', 'khalaf_hamzah', 'khallad',
+  'qaloon', 'qumbul', 'rawh', 'ruways', 'shouba', 'wardan', 'warsh',
+];
 
-for (const filename of await readdir(mapDir)) {
-  const match = filename.match(/^([a-z]+)_([a-z]+)_map\.json$/);
-  if (match) mapFiles.set(`${match[1]}-${match[2]}`, filename);
+for (const sourceFile of readingFiles) {
+  for (const targetFile of readingFiles) {
+    if (sourceFile === targetFile) continue;
+    const filename = `${sourceFile}_${targetFile}_map.json`;
+    if (!availableFiles.has(filename)) continue;
+    const source = fileToReading[sourceFile] ?? sourceFile;
+    const target = fileToReading[targetFile] ?? targetFile;
+    mapFiles.set(`${source}-${target}`, filename);
+  }
 }
 
 function loadMap(direction) {

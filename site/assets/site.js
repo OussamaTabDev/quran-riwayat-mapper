@@ -2,20 +2,44 @@ const READING_NAMES = {
   albazzi: 'Al-Bazzi',
   aldoori: 'Al-Doori',
   alsosi: 'Al-Sosi',
+  dourikisai: 'Al-Douri (Al-Kisai)',
   hafs: 'Hafs',
+  harith: 'Al-Harith',
+  hisham: 'Hisham',
+  ibndhakwan: 'Ibn Dhakwan',
+  ibnjammaz: 'Ibn Jammaz',
+  idris: 'Idris',
+  ishaq: 'Ishaq',
+  khalafhamzah: 'Khalaf (Hamzah)',
+  khallad: 'Khallad',
   qaloon: 'Qaloon',
   qumbul: 'Qumbul',
   shouba: 'Shouba',
+  rawh: 'Rawh',
+  ruways: 'Ruways',
+  wardan: 'Wardan',
   warsh: 'Warsh',
 };
 const READING_ARABIC = {
   albazzi: 'البزّي',
   aldoori: 'الدوري',
   alsosi: 'السوسي',
+  dourikisai: 'الدوري عن الكسائي',
   hafs: 'حفص',
+  harith: 'الحارث',
+  hisham: 'هشام',
+  ibndhakwan: 'ابن ذكوان',
+  ibnjammaz: 'ابن جماز',
+  idris: 'إدريس',
+  ishaq: 'إسحاق',
+  khalafhamzah: 'خلف عن حمزة',
+  khallad: 'خلاد',
   qaloon: 'قالون',
   qumbul: 'قنبل',
   shouba: 'شعبة',
+  rawh: 'روح',
+  ruways: 'رويس',
+  wardan: 'ورْدان',
   warsh: 'ورش',
 };
 const VERSE_ROOT = new URL('./verses/', import.meta.url);
@@ -127,7 +151,13 @@ async function loadMap(from, to) {
     throw new Error(`A map from ${READING_NAMES[from] || from} to ${READING_NAMES[to] || to} is not available yet.`);
   }
   if (!mapCache.has(direction)) {
-    const url = new URL(`${from}_${to}_map.json`, API_ROOT);
+    const filename = (reading) => ({
+      dourikisai: 'douri_kisai',
+      ibndhakwan: 'ibn_dhakwan',
+      ibnjammaz: 'ibn_jammaz',
+      khalafhamzah: 'khalaf_hamzah',
+    })[reading] || reading;
+    const url = new URL(`${filename(from)}_${filename(to)}_map.json`, API_ROOT);
     const promise = fetch(url, { cache: 'force-cache' }).then((response) => {
       if (!response.ok) throw new Error(`Could not load the ${direction} map (${response.status}).`);
       return response.json();
@@ -155,12 +185,15 @@ async function loadVerses(reading) {
 }
 
 function renderPreviewText({ reading, surah, ayah, verses, label }) {
-  const text = verses.surahs[String(surah)]?.[ayah - 1];
+  const text = verses?.surahs[String(surah)]?.[ayah - 1];
+  const unavailableEdition = !verses;
   return `<article class="reading-preview ${text ? '' : 'preview-unavailable'}">
     <div class="preview-meta"><span>${htmlEscape(label)}</span><span>${surah}:${ayah}</span></div>
     ${text
       ? `<p class="preview-arabic font-${htmlEscape(reading)}" lang="ar" dir="rtl">${htmlEscape(text)}</p>`
-      : '<p class="preview-missing">Text for this numbered ayah is not available in the selected edition.</p>'}
+      : `<p class="preview-missing">${unavailableEdition
+        ? `No verified, licensed preview edition is published for ${htmlEscape(READING_NAMES[reading] || reading)}. Text is intentionally omitted.`
+        : 'Text for this numbered ayah is not available in the selected edition.'}</p>`}
   </article>`;
 }
 
@@ -185,7 +218,7 @@ function renderResults({ from, to, surah, ayah, related, verseTexts }) {
     <span class="target-ref">${htmlEscape(related.length)} ${related.length === 1 ? 'ayah' : 'ayat'}</span>
     <span class="surah-name" lang="ar">${htmlEscape(arabicName)}</span>
   </div>${related.length ? `<div class="preview-list" aria-label="Ayah text in ${htmlEscape(directionText)}">${previews}</div>` : '<div class="empty-result">No mapped ayat were found for this reference.</div>'}
-  <p class="preview-attribution">Arabic text and reading-specific fonts from the <a href="https://github.com/thetruetruth/quran-data-kfgqpc/tree/281dbbe8eed1370daa5a023b6cd81655cbfd6473" target="_blank" rel="noreferrer">King Fahd Quran developers edition</a>.</p>`;
+  <p class="preview-attribution">Where available, published Arabic editions and matching fonts are from the <a href="https://github.com/thetruetruth/quran-data-kfgqpc/tree/281dbbe8eed1370daa5a023b6cd81655cbfd6473" target="_blank" rel="noreferrer">King Fahd Quran developers edition</a>. No provisional composite texts are distributed here.</p>`;
 }
 
 async function lookup({ updateUrl = true } = {}) {
@@ -204,11 +237,11 @@ async function lookup({ updateUrl = true } = {}) {
   }
   showLoading();
   try {
-    const [map, fromVerses, toVerses] = await Promise.all([
+    const [map, ...verseResults] = await Promise.all([
       loadMap(from, to),
-      loadVerses(from),
-      loadVerses(to),
+      ...[from, to].map((reading) => manifest.verseReadings.includes(reading) ? loadVerses(reading) : Promise.resolve(null)),
     ]);
+    const [fromVerses, toVerses] = verseResults;
     const related = map[String(surah)]?.[String(ayah)];
     if (!related) {
       showError(`Reference ${surah}:${ayah} is not available in this map.`);

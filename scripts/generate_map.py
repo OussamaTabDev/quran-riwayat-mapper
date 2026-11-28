@@ -12,6 +12,12 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 SOURCE_DIR = PROJECT_DIR / "data" / "source_texts"
 MAP_DIR = PROJECT_DIR / "data" / "maps"
 PYTHON_MAP_DIR = PROJECT_DIR / "quran_ayah_map" / "maps"
+SOURCE_FILES = {
+    "dourikisai": "douri_kisai",
+    "ibndhakwan": "ibn_dhakwan",
+    "ibnjammaz": "ibn_jammaz",
+    "khalafhamzah": "khalaf_hamzah",
+}
 VERSE_MARKER = re.compile(r"\((\d+)\)")
 ARABIC_CHUNK = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+")
 LETTER_TRANSLATION = {
@@ -74,8 +80,10 @@ def parse_surah(line, surah_number, riwaya):
 
 
 def make_maps(left_name, right_name):
-    left_lines = (SOURCE_DIR / f"all_quran_{left_name}.txt").read_text(encoding="utf-8").splitlines()
-    right_lines = (SOURCE_DIR / f"all_quran_{right_name}.txt").read_text(encoding="utf-8").splitlines()
+    left_source = SOURCE_FILES.get(left_name, left_name)
+    right_source = SOURCE_FILES.get(right_name, right_name)
+    left_lines = (SOURCE_DIR / f"all_quran_{left_source}.txt").read_text(encoding="utf-8").splitlines()
+    right_lines = (SOURCE_DIR / f"all_quran_{right_source}.txt").read_text(encoding="utf-8").splitlines()
     if len(left_lines) != 114 or len(right_lines) != 114:
         raise ValueError("Both source files must contain exactly 114 surah lines")
 
@@ -131,8 +139,10 @@ def make_maps(left_name, right_name):
 
     MAP_DIR.mkdir(parents=True, exist_ok=True)
     PYTHON_MAP_DIR.mkdir(parents=True, exist_ok=True)
-    left_path = MAP_DIR / f"{left_name}_{right_name}_map.json"
-    right_path = MAP_DIR / f"{right_name}_{left_name}_map.json"
+    left_file = SOURCE_FILES.get(left_name, left_name)
+    right_file = SOURCE_FILES.get(right_name, right_name)
+    left_path = MAP_DIR / f"{left_file}_{right_file}_map.json"
+    right_path = MAP_DIR / f"{right_file}_{left_file}_map.json"
     left_json = json.dumps(left_to_right, ensure_ascii=False, indent=2) + "\n"
     right_json = json.dumps(right_to_left, ensure_ascii=False, indent=2) + "\n"
     left_path.write_text(left_json, encoding="utf-8")
@@ -150,8 +160,9 @@ def main():
     for name in (args.left, args.right):
         if not re.fullmatch(r"[a-z]+", name):
             parser.error("reading identifiers must use lowercase English letters")
-        if not (SOURCE_DIR / f"all_quran_{name}.txt").is_file():
-            parser.error(f"missing source file: data/source_texts/all_quran_{name}.txt")
+        source_name = SOURCE_FILES.get(name, name)
+        if not (SOURCE_DIR / f"all_quran_{source_name}.txt").is_file():
+            parser.error(f"missing source file: data/source_texts/all_quran_{source_name}.txt")
     if args.left == args.right:
         parser.error("choose two different readings")
 

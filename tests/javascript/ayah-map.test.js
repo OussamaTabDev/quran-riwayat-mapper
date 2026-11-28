@@ -18,12 +18,16 @@ test('lists all packaged readings and directions', () => {
   const directions = getAvailableDirections();
   assert.ok(readings.length >= 2);
   assert.equal(directions.length, readings.length * (readings.length - 1));
+  assert.ok(readings.includes('dourikisai'));
+  assert.ok(readings.includes('ibndhakwan'));
+  assert.ok(directions.includes('hafs-dourikisai'));
 });
 
 test('maps one ayah in each direction, including combined verses', async () => {
   assert.deepEqual((await mapAyah('warsh', 'hafs', 30, 1)).relatedAyat, [1, 2, 3]);
   assert.deepEqual((await mapAyah('hafs', 'warsh', 30, 1)).relatedAyat, [1]);
   assert.deepEqual((await mapAyah('qaloon', 'hafs', 1, 1)).relatedAyat, [1, 2]);
+  assert.deepEqual((await mapAyah('hafs', 'dourikisai', 30, 1)).relatedAyat, [1]);
 });
 
 test('loads complete maps for every direction', async () => {

@@ -13,6 +13,8 @@ SOURCE_BASE = (
     "https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/"
     "281dbbe8eed1370daa5a023b6cd81655cbfd6473/"
 )
+# Only readings with published, licensed text editions and matching fonts are shipped to the public demo.
+# New local source composites stay private and must not be copied into Pages assets.
 READINGS = {
     "hafs": ("hafs/data/hafsData_v18.json", "sora", None),
     "warsh": ("warsh/data/warshData_v10.json", "sura_no", "warsh/font/warsh.10.woff2"),
@@ -53,6 +55,7 @@ def main():
         source_manifest["readings"][reading] = {
             "data": data_path,
             "dataSha256": hashlib.sha256(data_bytes).hexdigest(),
+            "sourceType": "pinned-upstream-edition",
         }
         grouped = collections.defaultdict(dict)
         for record in records:

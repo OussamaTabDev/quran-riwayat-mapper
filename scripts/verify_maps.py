@@ -9,9 +9,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MAP_DATA = ROOT / "data" / "maps"
 PACKAGE_DATA = ROOT / "quran_ayah_map" / "maps"
-MAP_PATTERN = re.compile(r"([a-z]+)_([a-z]+)_map\.json")
+READING_FILES = {
+    "albazzi", "aldoori", "alsosi", "douri_kisai", "hafs", "harith", "hisham",
+    "ibn_dhakwan", "ibn_jammaz", "idris", "ishaq", "khalaf_hamzah", "khallad",
+    "qaloon", "qumbul", "rawh", "ruways", "shouba", "wardan", "warsh",
+}
+MAP_PATTERN = re.compile(r"(.+)_map\.json")
+SOURCE_ID_MAP = {
+    "douri_kisai": "dourikisai",
+    "ibn_dhakwan": "ibndhakwan",
+    "ibn_jammaz": "ibnjammaz",
+    "khalaf_hamzah": "khalafhamzah",
+}
+SOURCE_FILE_MAP = {reading: filename for filename, reading in SOURCE_ID_MAP.items()}
 LOADER_PATTERN = re.compile(
-    r"'([a-z]+-[a-z]+)': \(\) => import\('\.\./data/maps/([a-z]+_[a-z]+_map\.json)'"
+    r"'([a-z]+(?:-[a-z]+)*)-([a-z]+(?:-[a-z]+)*)': \(\) => import\('\.\./data/maps/([a-z]+(?:_[a-z]+)*)_([a-z]+(?:_[a-z]+)*)_map\.json'"
 )
 EXPECTED_SURAH_KEYS = [str(number) for number in range(1, 115)]
 VERSE_DIR = ROOT / "site" / "assets" / "verses"
@@ -51,9 +63,9 @@ def read_map(path):
 
 
 def verify_site_verses(manifest):
-    expected_readings = set(manifest.get("readings", []))
+    expected_readings = set(manifest.get("verseReadings", []))
     if expected_readings != set(VERSE_READINGS):
-        raise ValueError("Demo verse sources must match the eight available map readings")
+        raise ValueError("Demo verse sources must match the verified preview editions")
     notice = VERSE_DIR / "NOTICE.txt"
     if not notice.is_file() or "King Fahd" not in notice.read_text(encoding="utf-8"):
         raise ValueError("Missing Quran text source notice: site/assets/verses/NOTICE.txt")
@@ -66,6 +78,10 @@ def verify_site_verses(manifest):
         raise ValueError("Demo Quran text source manifest is not pinned to the expected revision")
 
     ayah_counts = {}
+    source_readings = set(source_manifest.get("readings", {}))
+    if source_readings != expected_readings:
+        raise ValueError("Demo source provenance must match published preview editions")
+
     for reading in VERSE_READINGS:
         path = VERSE_DIR / f"{reading}.json"
         try:
@@ -75,7 +91,7 @@ def verify_site_verses(manifest):
         if document.get("reading") != reading or not isinstance(document.get("surahs"), dict):
             raise ValueError(f"Malformed demo verse data: {path.name}")
         upstream_entry = source_manifest.get("readings", {}).get(reading)
-        if not isinstance(upstream_entry, dict):
+        if not isinstance(upstream_entry, dict) or upstream_entry.get("sourceType") != "pinned-upstream-edition":
             raise ValueError(f"Missing pinned source metadata for {reading}")
         for checksum in ("dataSha256", "previewSha256", "fontSha256"):
             if len(upstream_entry.get(checksum, "")) != 64:
@@ -116,7 +132,18 @@ def main():
         match = MAP_PATTERN.fullmatch(source_path.name)
         if not match:
             raise ValueError(f"Unexpected map filename: {source_path.name}")
-        source, target = match.groups()
+        stem = match.group(1)
+        candidates = [
+            (source, target)
+            for source in READING_FILES
+            for target in READING_FILES
+            if source != target and stem == f"{source}_{target}"
+        ]
+        if len(candidates) != 1:
+            raise ValueError(f"Unexpected or ambiguous map filename: {source_path.name}")
+        source_file, target_file = candidates[0]
+        source = SOURCE_ID_MAP.get(source_file, source_file)
+        target = SOURCE_ID_MAP.get(target_file, target_file)
         package_path = PACKAGE_DATA / source_path.name
         if not package_path.is_file():
             raise ValueError(f"Missing Python package copy: {source_path.name}")
@@ -126,6 +153,10 @@ def main():
     if not directions:
         raise ValueError(f"No map files found under {MAP_DATA}")
     readings = {reading for direction in directions for reading in direction}
+    source_readings = {source for source, _ in directions}
+    target_readings = {target for _, target in directions}
+    if source_readings != target_readings:
+        raise ValueError("Map directions do not cover a consistent set of source and target readings")
     expected_directions = {
         (source, target)
         for source in readings
@@ -136,19 +167,21 @@ def main():
     if missing_directions:
         raise ValueError(f"Missing reading directions: {sorted(missing_directions)}")
     extras = {path.name for path in PACKAGE_DATA.glob("*_map.json")} - {
-        f"{source}_{target}_map.json" for source, target in directions
+        f"{SOURCE_FILE_MAP.get(source, source)}_{SOURCE_FILE_MAP.get(target, target)}_map.json"
+        for source, target in directions
     }
     if extras:
         raise ValueError(f"Python package has maps with no canonical copy: {sorted(extras)}")
     loader_text = (ROOT / "javascript" / "index.js").read_text(encoding="utf-8")
     js_directions = {
-        direction: filename
-        for direction, filename in LOADER_PATTERN.findall(loader_text)
+        f"{source}-{target}": f"{source_file}_{target_file}_map.json"
+        for source, target, source_file, target_file in LOADER_PATTERN.findall(loader_text)
     }
-    expected_js_directions = {
-        f"{source}-{target}": f"{source}_{target}_map.json"
-        for source, target in directions
-    }
+    expected_js_directions = {}
+    for source, target in directions:
+        source_file = SOURCE_FILE_MAP.get(source, source)
+        target_file = SOURCE_FILE_MAP.get(target, target)
+        expected_js_directions[f"{source}-{target}"] = f"{source_file}_{target_file}_map.json"
     if js_directions != expected_js_directions:
         missing = sorted(expected_js_directions.keys() - js_directions.keys())
         stale = sorted(js_directions.keys() - expected_js_directions.keys())
@@ -159,7 +192,10 @@ def main():
     manifest_path = ROOT / "site" / "assets" / "maps.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     expected_readings = sorted(readings)
-    expected_manifest_directions = sorted(f"{source}-{target}" for source, target in directions)
+    expected_manifest_directions = sorted(
+        f"{source}-{target}"
+        for source, target in directions
+    )
     if manifest.get("readings") != expected_readings:
         raise ValueError("Demo map manifest readings are stale; run scripts/update_js_loaders.py")
     if manifest.get("directions") != expected_manifest_directions:

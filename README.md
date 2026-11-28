@@ -6,7 +6,7 @@ Offline ayah-number mapping between Quran riwayat, in JavaScript/TypeScript and 
 
 ## Try the demo
 
-The GitHub Pages demo lets visitors select two readings and look up a surah:ayah reference. It runs entirely in the browser, fetches the selected JSON map and the two reading editions, and previews the Arabic ayat in the matching KFGQPC font for each reading.
+The GitHub Pages demo lets visitors select two readings and look up a surah:ayah reference. It runs entirely in the browser, fetches the selected JSON map and previews Arabic only when a published reading-specific text edition is available. Eight readings have licensed KFGQPC preview texts and matching fonts; for other mapped readings, results are shown without substituting text from another edition.
 
 - Open the demo: `https://oussamatabdev.github.io/quran-riwayat-mapper/`
 - Source: [`site/`](site/)
@@ -28,7 +28,7 @@ The GitHub Pages demo lets visitors select two readings and look up a surah:ayah
 
 ## Available readings
 
-Hafs, Warsh, Qaloon, Albazzi, Aldoori, Alsosi, Qumbul, and Shouba. All 28 distinct reading pairs are included in both directions (56 maps total). The tooling discovers readings from available map files; adding a reading requires generating its mappings to the other readings, then verifying the complete set.
+Twenty map identifiers are currently bundled: the eight established readings (`hafs`, `warsh`, `qaloon`, `albazzi`, `aldoori`, `alsosi`, `qumbul`, and `shouba`) plus twelve provisional inputs (`hisham`, `ibndhakwan`, `khalafhamzah`, `khallad`, `harith`, `dourikisai`, `wardan`, `ibnjammaz`, `ruways`, `rawh`, `ishaq`, and `idris`). All 190 distinct pairs are included in both directions (380 maps total). The twelve additional inputs are Hafs-based composites, not verified complete reading texts; the generated maps involving them are exploratory and are not scholarly-verified. Their local source files are excluded from Git. Because provenance and reuse rights for those composites have not been established, do not redistribute the additional derived maps until they are verified. The demo previews only the eight published KFGQPC editions and does not substitute Hafs text for the other readings.
 
 ## JavaScript / TypeScript
 
@@ -119,13 +119,13 @@ The JSON format is `{ surah: { sourceAyah: [targetAyah, ...] } }`. Values are ar
 
 Maps were produced by `scripts/generate_map.py` from per-riwaya Arabic text files. The generator normalizes orthographic differences and uses `difflib.SequenceMatcher` to align words, associates matched words with their verse numbers, and rejects empty or non-reversible correspondences. It does not determine meaning or establish a religious ruling. The original text input files are intentionally not included in Git; obtain and validate source text with appropriate rights and provenance before generating more maps.
 
-Place each input at `data/source_texts/all_quran_{reading}.txt`, using a lowercase identifier such as `qaloon`, then generate one pair at a time:
+Place each input at `data/source_texts/all_quran_{reading}.txt`, using a lowercase identifier such as `qaloon`, then generate one pair at a time. Multiword filenames map to compact public IDs: `douri_kisai` → `dourikisai`, `ibn_dhakwan` → `ibndhakwan`, `ibn_jammaz` → `ibnjammaz`, and `khalaf_hamzah` → `khalafhamzah`.
 
 ```sh
 python3 scripts/generate_map.py hafs warsh
 ```
 
-This writes both directions to canonical `data/maps/` and copies them into `quran_ayah_map/maps/` for Python packaging. Regenerate the JavaScript lazy-import table and verify the project:
+This writes both directions to canonical `data/maps/` (preserving underscores from multiword source filenames) and copies them into `quran_ayah_map/maps/` for Python packaging. Public map directions use the compact IDs. Regenerate the JavaScript lazy-import table and verify the project:
 
 ```sh
 python3 scripts/update_js_loaders.py
@@ -155,6 +155,6 @@ GitHub Actions runs the JavaScript, Python, and full-map consistency checks for 
 
 ## License and data provenance
 
-The MIT License applies to the project code. The eight Arabic reading texts and matching Uthmanic fonts bundled for the demo are third-party materials from the King Fahd Glorious Qur'an Printing Complex (KFGQPC), made available through the pinned `thetruetruth/quran-data-kfgqpc` developer-data mirror. Their upstream attribution and usage notes are in [`site/assets/verses/NOTICE.txt`](site/assets/verses/NOTICE.txt) and [`site/assets/fonts/LICENSE.txt`](site/assets/fonts/LICENSE.txt); KFGQPC retains its rights in the source text and fonts. The preview data is kept separate from the MIT-licensed project code. Refresh assets with `npm run update:site-verses`.
+The MIT License applies to the project code. Only eight Arabic reading texts and matching Uthmanic fonts are bundled for demo previews; they are third-party materials from the King Fahd Glorious Qur'an Printing Complex (KFGQPC), made available through the pinned `thetruetruth/quran-data-kfgqpc` developer-data mirror. Their upstream attribution and usage notes are in [`site/assets/verses/NOTICE.txt`](site/assets/verses/NOTICE.txt) and [`site/assets/fonts/LICENSE.txt`](site/assets/fonts/LICENSE.txt); KFGQPC retains its rights in the source text and fonts. The preview data is kept separate from the MIT-licensed project code. Refresh assets with `npm run update:site-verses`.
 
-The generated JSON maps are derived from local Quran text inputs that are not included in this repository. The displayed reading editions are included for reference, but do not make the generated maps scholarly-verified; review mapping results against trusted sources.
+The generated JSON maps are derived from local Quran text inputs that are not included in this repository. Twelve inputs are provisional Hafs-based composites and must not be treated as verified full texts or as scholarly-verified map sources. Provenance and reuse rights for those composites remain unverified, so maps derived from them are not to be redistributed until that is resolved. The eight preview editions are included for reference, but do not make any generated maps scholarly-verified; review mapping results against trusted sources.
