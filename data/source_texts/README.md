@@ -10,6 +10,8 @@ The twelve newly created files — `hisham`, `ibn_dhakwan`, `khalaf_hamzah`, `kh
 
 As a result, these composites mostly remain Hafs. Some are byte-for-byte equivalent to Hafs apart from formatting, and some have only one or two substitutions. They do not cover all reading differences, recitation rules, alternate forms, or the reading's own ayah numbering. Do **not** use them as scholarly sources, publish them as full texts of those readings, or rely on maps generated from them as authoritative.
 
+A further source audit found a published project that provides page facsimiles for all twenty riwayat but explicitly withholds OCR text for the twelve extra readings: the text has not been proofread word by word, and its promotion checklist requires qualified reciter review against printed pages. This independently reinforces that automated extraction, matching, or structural checks are not sufficient to promote these composites. See [Quran-Tajweed-Engine source notes](https://github.com/TheAbubakrAbu/Quran-Tajweed-Engine/blob/main/sources/README.md) and its [staging review record](https://github.com/TheAbubakrAbu/Quran-Tajweed-Engine/blob/main/sources/Qiraat/_staging-riwayat/README.md). This is a research reference, not permission to copy or redistribute its materials.
+
 Counts below describe the structured curated rows that were considered and literal substitutions applied; they are not a completeness score:
 
 | Reading | Curated variant rows examined | Literal substitutions applied |

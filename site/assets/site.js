@@ -20,6 +20,10 @@ const READING_NAMES = {
   wardan: 'Wardan',
   warsh: 'Warsh',
 };
+const PROVISIONAL_READINGS = new Set([
+  'hisham', 'ibndhakwan', 'khalafhamzah', 'khallad', 'harith', 'dourikisai',
+  'wardan', 'ibnjammaz', 'ruways', 'rawh', 'ishaq', 'idris',
+]);
 const READING_ARABIC = {
   albazzi: 'البزّي',
   aldoori: 'الدوري',
@@ -110,7 +114,7 @@ function setReadingOptions(readings) {
     select.replaceChildren(...readings.map((reading) => {
       const option = document.createElement('option');
       option.value = reading;
-      option.textContent = READING_NAMES[reading] || reading;
+      option.textContent = `${READING_NAMES[reading] || reading}${PROVISIONAL_READINGS.has(reading) ? ' · provisional' : ''}`;
       return option;
     }));
   }
@@ -124,6 +128,12 @@ function setReadingOptions(readings) {
 function updateReadingScripts() {
   document.querySelector('#from-script').textContent = READING_ARABIC[fromSelect.value] || fromSelect.value;
   document.querySelector('#to-script').textContent = READING_ARABIC[toSelect.value] || toSelect.value;
+  const notice = document.querySelector('#provisional-warning');
+  const selected = [fromSelect.value, toSelect.value].filter((reading) => PROVISIONAL_READINGS.has(reading));
+  notice.hidden = selected.length === 0;
+  notice.textContent = selected.length
+    ? `Provisional lookup: ${selected.map((reading) => READING_NAMES[reading] || reading).join(' and ')} uses Hafs-based composite input, not a verified full text or its own confirmed ayah numbering. Treat this map as exploratory, not authoritative.`
+    : '';
 }
 
 function updateAyahLimit() {

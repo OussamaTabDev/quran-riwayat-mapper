@@ -33,7 +33,7 @@
         <div class="intro-copy">
           <p class="kicker"><span class="kicker-line"></span> QURAN REFERENCE MAPPER</p>
           <h1 id="page-title">One ayah.<br><span>Another riwaya.</span></h1>
-          <p class="intro-text">See how a verse reference in one reading corresponds to ayat in another. Arabic text is shown only for readings with a verified published preview edition.</p>
+          <p class="intro-text">See how a verse reference in one reading corresponds to ayat in another. Arabic text is shown only for readings with a published preview edition. No generated map has been scholarly-verified; twelve options also use provisional Hafs-based inputs.</p>
         </div>
         <div class="intro-seal" aria-hidden="true">
           <span class="seal-orbit seal-orbit-one"></span>
@@ -102,6 +102,12 @@
             </button>
           </div>
         </form>
+
+        <p class="selected-provisional-warning" id="provisional-warning" role="status" hidden></p>
+        <aside class="provisional-notice" role="note" aria-label="Mapping data status">
+          <strong>Data status: generated mappings are not scholarly-verified</strong>
+          <p>No map direction has been validated as a scholarly concordance. The 12 options marked “provisional” additionally use Hafs-based composite inputs—not complete verified texts or each reading’s own confirmed numbering. Treat every result as exploratory, and do not rely on provisional results as authoritative references. <a href="https://github.com/OussamaTabDev/quran-riwayat-mapper/blob/main/data/source_texts/README.md" target="_blank" rel="noreferrer noopener">Read the provenance and limitations</a>.</p>
+        </aside>
 
         <div class="try-row" aria-label="Example references">
           <span class="try-label">Try an example</span>
