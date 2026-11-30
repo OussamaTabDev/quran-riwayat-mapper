@@ -243,6 +243,8 @@ h1 span { color: var(--green); }
 .preview-arabic.font-qumbul { font-family: "Quran qumbul", var(--quran); }
 .preview-arabic.font-shouba { font-family: "Quran shouba", var(--quran); }
 .preview-missing { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.source-reading-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; color: var(--green); font-size: 11px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.source-reading-link:hover { color: var(--green-bright); }
 .preview-unavailable { background: #f7f6f0; border-style: dashed; }
 .preview-attribution { margin: 12px 0 0; color: var(--muted); text-align: right; font-size: 9px; line-height: 1.5; }
 .preview-attribution a { color: var(--green); text-decoration: underline; text-underline-offset: 2px; }
