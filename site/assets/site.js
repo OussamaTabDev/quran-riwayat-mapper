@@ -20,21 +20,10 @@ const READING_NAMES = {
   wardan: 'Wardan',
   warsh: 'Warsh',
 };
-const PROVISIONAL_SOURCE_KEYS = {
-  hisham: 'hisham',
-  ibndhakwan: 'ibn_dhakwan',
-  khalafhamzah: 'khalaf_hamzah',
-  khallad: 'khallad',
-  harith: 'harith',
-  dourikisai: 'douri_kisai',
-  wardan: 'wardan',
-  ibnjammaz: 'ibn_jammaz',
-  ruways: 'ruways',
-  rawh: 'rawh',
-  ishaq: 'ishaq',
-  idris: 'idris',
-};
-const PROVISIONAL_READINGS = new Set(Object.keys(PROVISIONAL_SOURCE_KEYS));
+const PROVISIONAL_READINGS = new Set([
+  'hisham', 'ibndhakwan', 'khalafhamzah', 'khallad', 'harith', 'dourikisai',
+  'wardan', 'ibnjammaz', 'ruways', 'rawh', 'ishaq', 'idris',
+]);
 const READING_ARABIC = {
   albazzi: 'البزّي',
   aldoori: 'الدوري',
@@ -125,7 +114,7 @@ function setReadingOptions(readings) {
     select.replaceChildren(...readings.map((reading) => {
       const option = document.createElement('option');
       option.value = reading;
-      option.textContent = `${READING_NAMES[reading] || reading}${PROVISIONAL_READINGS.has(reading) ? ' · provisional' : ''}`;
+      option.textContent = `${READING_NAMES[reading] || reading}${PROVISIONAL_READINGS.has(reading) ? ' (provisional)' : ''}`;
       return option;
     }));
   }
@@ -143,7 +132,7 @@ function updateReadingScripts() {
   const selected = [fromSelect.value, toSelect.value].filter((reading) => PROVISIONAL_READINGS.has(reading));
   notice.hidden = selected.length === 0;
   notice.textContent = selected.length
-    ? `Provisional lookup: ${selected.map((reading) => READING_NAMES[reading] || reading).join(' and ')} uses Hafs-based composite input, not a verified full text or its own confirmed ayah numbering. Treat this map as exploratory, not authoritative.`
+    ? `Provisional input: ${selected.map((reading) => READING_NAMES[reading] || reading).join(' and ')} (Hafs-based composite).`
     : '';
 }
 
@@ -208,20 +197,13 @@ async function loadVerses(reading) {
 function renderPreviewText({ reading, surah, ayah, verses, label }) {
   const text = verses?.surahs[String(surah)]?.[ayah - 1];
   const unavailableEdition = !verses;
-  const sourceKey = PROVISIONAL_SOURCE_KEYS[reading];
-  const sourceUrl = sourceKey
-    ? `https://igpgf4dis1nb.share.zrok.io/readings?${new URLSearchParams({
-      surah: String(surah), tab: 'mushaf', q: sourceKey,
-    })}`
-    : null;
   return `<article class="reading-preview ${text ? '' : 'preview-unavailable'}">
     <div class="preview-meta"><span>${htmlEscape(label)}</span><span>${surah}:${ayah}</span></div>
     ${text
       ? `<p class="preview-arabic font-${htmlEscape(reading)}" lang="ar" dir="rtl">${htmlEscape(text)}</p>`
       : `<p class="preview-missing">${unavailableEdition
-        ? `No separate full text is bundled for ${htmlEscape(READING_NAMES[reading] || reading)}. QIRAAT-OS displays this reading with its available variants and ayah-count notes.`
-        : 'Text for this numbered ayah is not available in the selected edition.'}</p>`}
-    ${sourceUrl ? `<a class="source-reading-link" href="${htmlEscape(sourceUrl)}" target="_blank" rel="noreferrer noopener">Open the ${htmlEscape(READING_NAMES[reading] || reading)} surah in QIRAAT-OS to inspect its annotated text and count notes <span aria-hidden="true">↗</span></a>` : ''}
+        ? 'No full reading-specific text is available in this demo.'
+        : 'Text is not available for this ayah.'}</p>`}
   </article>`;
 }
 
@@ -246,7 +228,7 @@ function renderResults({ from, to, surah, ayah, related, verseTexts }) {
     <span class="target-ref">${htmlEscape(related.length)} ${related.length === 1 ? 'ayah' : 'ayat'}</span>
     <span class="surah-name" lang="ar">${htmlEscape(arabicName)}</span>
   </div>${related.length ? `<div class="preview-list" aria-label="Ayah text in ${htmlEscape(directionText)}">${previews}</div>` : '<div class="empty-result">No mapped ayat were found for this reference.</div>'}
-  <p class="preview-attribution">Where available, published Arabic editions and matching fonts are from the <a href="https://github.com/thetruetruth/quran-data-kfgqpc/tree/281dbbe8eed1370daa5a023b6cd81655cbfd6473" target="_blank" rel="noreferrer">King Fahd Quran developers edition</a>. No provisional composite texts are distributed here.</p>`;
+  <p class="preview-attribution">Published Arabic text: <a href="https://qurancomplex.gov.sa/en/techquran/dev/" target="_blank" rel="noreferrer noopener">King Fahd Complex</a>.</p>`;
 }
 
 async function lookup({ updateUrl = true } = {}) {

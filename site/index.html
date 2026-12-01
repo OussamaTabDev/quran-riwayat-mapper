@@ -17,23 +17,16 @@
         <span class="brand-name">riwayat<span class="brand-period">.</span></span>
       </a>
       <div class="topbar-links">
-        <a class="github-link" href="https://www.youtube.com/watch?v=JAcNW4Lw1eY" target="_blank" rel="noreferrer noopener">
-          <span>Watch demo</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M11 3h6v6M17 3l-8 8"/><path d="M15 11v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
-        </a>
-        <a class="github-link" href="https://github.com/OussamaTabDev/quran-riwayat-mapper" target="_blank" rel="noreferrer noopener">
-          <span>Project on GitHub</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M11 3h6v6M17 3l-8 8"/><path d="M15 11v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>
-        </a>
+        <a class="github-link" href="#video-title"><span>Watch demo</span></a>
       </div>
     </header>
 
     <main>
       <section class="intro" aria-labelledby="page-title">
         <div class="intro-copy">
-          <p class="kicker"><span class="kicker-line"></span> QURAN REFERENCE MAPPER</p>
-          <h1 id="page-title">One ayah.<br><span>Another riwaya.</span></h1>
-          <p class="intro-text">See how a verse reference in one reading corresponds to ayat in another. Arabic text is shown only for readings with a published preview edition. No generated map has been scholarly-verified; twelve options also use provisional Hafs-based inputs.</p>
+          <p class="kicker"><span class="kicker-line"></span> Quran reference mapper</p>
+          <h1 id="page-title">Find an ayah<br><span>in another riwaya.</span></h1>
+          <p class="intro-text">Choose a reading, surah, and ayah to find its mapped reference in another reading.</p>
         </div>
         <div class="intro-seal" aria-hidden="true">
           <span class="seal-orbit seal-orbit-one"></span>
@@ -53,10 +46,9 @@
       <section class="workspace" aria-labelledby="workspace-title">
         <div class="workspace-heading">
           <div>
-            <p class="section-index">REFERENCE LOOKUP</p>
-            <h2 id="workspace-title">Find corresponding ayat</h2>
+            <p class="section-index">Reference</p>
+            <h2 id="workspace-title">Find a matching ayah</h2>
           </div>
-          <span class="offline-note"><span class="status-dot"></span> Runs in your browser</span>
         </div>
 
         <form id="lookup-form" class="lookup-form">
@@ -104,9 +96,9 @@
         </form>
 
         <p class="selected-provisional-warning" id="provisional-warning" role="status" hidden></p>
-        <aside class="provisional-notice" role="note" aria-label="Mapping data status">
-          <strong>Data status: generated mappings are not scholarly-verified</strong>
-          <p>No map direction has been validated as a scholarly concordance. The 12 options marked “provisional” additionally use Hafs-based composite inputs—not complete verified texts or each reading’s own confirmed numbering. Treat every result as exploratory, and do not rely on provisional results as authoritative references. <a href="https://github.com/OussamaTabDev/quran-riwayat-mapper/blob/main/data/source_texts/README.md" target="_blank" rel="noreferrer noopener">Read the provenance and limitations</a>.</p>
+        <aside class="provisional-notice" role="note" aria-label="About the maps">
+          <strong>About these maps</strong>
+          <p>Maps are computer-generated and have not been reviewed as scholarly concordances. Twelve options marked “provisional” use Hafs-based composites, not complete verified texts with confirmed numbering. <a href="https://github.com/OussamaTabDev/quran-riwayat-mapper/blob/main/data/source_texts/README.md" target="_blank" rel="noreferrer noopener">Read the source notes</a>.</p>
         </aside>
 
         <div class="try-row" aria-label="Example references">
@@ -116,61 +108,29 @@
         </div>
 
         <section class="result" id="result" aria-labelledby="result-title" aria-live="polite" aria-busy="true">
-          <div class="result-rule"><span></span><span id="result-title">THE CORRESPONDENCE</span><span></span></div>
+          <div class="result-rule"><span></span><span id="result-title">Result</span><span></span></div>
           <div class="result-content" id="result-content">
             <div class="loading-state"><span class="loader"></span><span>Loading the map…</span></div>
           </div>
         </section>
 
-        <p class="data-note"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5m0-8h.01"/></svg><span>Mappings are generated from text alignment and have not been independently verified as a scholarly concordance. Please check important references against trusted sources.</span></p>
       </section>
 
       <section class="how-it-works" aria-labelledby="how-title">
         <div class="how-heading">
-          <p class="section-index">A SMALL TOOL FOR A BIGGER TEXT</p>
-          <h2 id="how-title">References can travel<br>between readings.</h2>
+          <p class="section-index">How it works</p>
+          <h2 id="how-title">One reference,<br>another reading.</h2>
         </div>
         <div class="how-detail">
-          <p>Some readings number a passage differently. This demo connects a source reference to the matching ayah number or numbers in another reading—useful when following tafsir, cross-references, or Quran apps indexed to a different riwaya.</p>
+          <p>Ayah numbering can differ between readings. This tool maps one reference to one or more in another reading.</p>
           <a href="https://github.com/OussamaTabDev/quran-riwayat-mapper#readme" target="_blank" rel="noreferrer noopener">How the maps are made <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section class="video-section" aria-labelledby="video-title">
         <div class="video-copy">
-          <p class="section-index">WATCH THE DEMO</p>
-          <h2 id="video-title">See the mapper<br>in action.</h2>
-          <p class="video-text">A short walkthrough of the Quran Riwayat Mapper: why ayah references differ across readings, how the mapping works, and how to use it in real apps and tafsir lookups.</p>
-          <div class="social-links" aria-label="Social media links">
-            <a class="social-link" href="https://www.youtube.com/watch?v=JAcNW4Lw1eY" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31.2 31.2 0 0 0 .5 12 31.2 31.2 0 0 0 1 16.9a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 23.5 12 31.2 31.2 0 0 0 23 7.1Z"/><path d="M9.75 15.02 15.5 12l-5.75-3.02Z" fill="currentColor" stroke="none"/></svg>
-              <span>YouTube</span>
-            </a>
-            <a class="social-link" href="https://www.linkedin.com/in/oussama-tabzioui-832b77423/" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6ZM2 9h4v12H2ZM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
-              <span>LinkedIn</span>
-            </a>
-            <a class="social-link" href="https://www.instagram.com/ostabdev/" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="1.2"/></svg>
-              <span>Instagram</span>
-            </a>
-            <a class="social-link" href="https://www.facebook.com/ostabdev/" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V4.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V14h2.8v8h3.4Z"/></svg>
-              <span>Facebook</span>
-            </a>
-            <a class="social-link" href="https://www.tiktok.com/@ostabdev" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.2 6.2 0 1 1-5.4-6.1v3.4a2.9 2.9 0 1 0 2 2.8V2h3.4c.2 2.2 1.8 4 4.2 4.4v.7Z"/></svg>
-              <span>TikTok</span>
-            </a>
-            <a class="social-link" href="https://www.youtube.com/@ostabdev" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31.2 31.2 0 0 0 .5 12 31.2 31.2 0 0 0 1 16.9a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 23.5 12 31.2 31.2 0 0 0 23 7.1Z"/><path d="M9.75 15.02 15.5 12l-5.75-3.02Z" fill="currentColor" stroke="none"/></svg>
-              <span>YouTube</span>
-            </a>
-            <a class="social-link" href="https://github.com/OussamaTabDev/quran-riwayat-mapper" target="_blank" rel="noreferrer noopener">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-              <span>GitHub</span>
-            </a>
-          </div>
+          <p class="section-index">Video</p>
+          <h2 id="video-title">Watch the demo.</h2>
         </div>
         <div class="video-frame-wrap">
           <div class="video-frame">
